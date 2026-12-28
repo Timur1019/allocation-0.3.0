@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="160-1" author="allocation">
+        <createTable schemaName="alloc" tableName="METRIC_KIND">
+            <column name="ID" type="${uuid.type}"><constraints primaryKey="true" primaryKeyName="PK_METRIC_KIND" nullable="false"/></column>
+            <column name="VERSION" type="int"><constraints nullable="false"/></column>
+            <column name="CODE" type="varchar(30)"><constraints nullable="false"/></column>
+            <column name="NAME" type="varchar(128)"><constraints nullable="false"/></column>
+            <column name="DESCRIPTION" type="varchar(512)"/>
+        </createTable>
+        <createIndex schemaName="alloc" indexName="IDX_METRIC_KIND_CODE" tableName="METRIC_KIND" unique="true"><column name="CODE"/></createIndex>
+        <createTable schemaName="alloc" tableName="OBJECT_KIND">
+            <column name="ID" type="${uuid.type}"><constraints primaryKey="true" primaryKeyName="PK_OBJECT_KIND" nullable="false"/></column>
+            <column name="VERSION" type="int"><constraints nullable="false"/></column>
+            <column name="CODE" type="varchar(30)"><constraints nullable="false"/></column>
+            <column name="NAME" type="varchar(128)"><constraints nullable="false"/></column>
+            <column name="DESCRIPTION" type="varchar(512)"/>
+        </createTable>
+        <createIndex schemaName="alloc" indexName="IDX_OBJECT_KIND_CODE" tableName="OBJECT_KIND" unique="true"><column name="CODE"/></createIndex>
+    </changeSet>
+
+    <changeSet id="160-2" author="allocation">
+        <sql><![CDATA[
+            INSERT INTO alloc.metric_kind (id, version, code, name, description) VALUES
+                ('00000000-0000-7000-8000-000000001101', 1, 'INCOME', 'Доходы', 'Денежные метрики доходов объекта'),
+                ('00000000-0000-7000-8000-000000001102', 1, 'COST', 'Расходы', 'Денежные метрики расходов объекта'),
+                ('00000000-0000-7000-8000-000000001103', 1, 'QUANT', 'Количественные', 'Количество: операции, клиенты, MAU, DAU, TPV'),
+                ('00000000-0000-7000-8000-000000001104', 1, 'QUAL', 'Качественные', 'Доли и коэффициенты: ликвидность, NPL');
+            INSERT INTO alloc.object_kind (id, version, code, name, description) VALUES
+                ('00000000-0000-7000-8000-000000001201', 1, 'BUSINESS', 'Бизнес', 'Виды бизнеса: корпоративный, средний, малый, микро'),
+                ('00000000-0000-7000-8000-000000001202', 1, 'PEOPLE', 'Люди', 'Подразделения и сотрудники'),
+                ('00000000-0000-7000-8000-000000001203', 1, 'DEVICE', 'Устройство', 'Банкоматы и другое оборудование'),
+                ('00000000-0000-7000-8000-000000001204', 1, 'PRODUCT', 'Продукты', 'Банковские продукты');
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="160-3" author="allocation">
+        <addColumn schemaName="alloc" tableName="METRIC"><column name="METRIC_KIND_ID" type="${uuid.type}"/></addColumn>
+        <addColumn schemaName="alloc" tableName="OBJECT_GROUP"><column name="OBJECT_KIND_ID" type="${uuid.type}"/></addColumn>
+        <addColumn schemaName="alloc" tableName="ALLOC_OBJECT"><column name="OBJECT_KIND_ID" type="${uuid.type}"/></addColumn>
+        <sql><![CDATA[
+            UPDATE alloc.metric m
+               SET metric_kind_id = (SELECT k.id FROM alloc.metric_kind k
+                                     WHERE k.code = CASE (SELECT t.code FROM alloc.metric_value_type t WHERE t.id = m.value_type_id)
+                                                        WHEN 'AMOUNT' THEN 'COST'
+                                                        WHEN 'PERCENT' THEN 'QUAL'
+                                                        ELSE 'QUANT' END)
+        ]]></sql>
+        <addNotNullConstraint schemaName="alloc" tableName="METRIC" columnName="METRIC_KIND_ID" columnDataType="${uuid.type}"/>
+        <createIndex schemaName="alloc" indexName="IDX_METRIC_METRIC_KIND_ID" tableName="METRIC"><column name="METRIC_KIND_ID"/></createIndex>
+        <createIndex schemaName="alloc" indexName="IDX_OBJECT_GROUP_OBJECT_KIND_ID" tableName="OBJECT_GROUP"><column name="OBJECT_KIND_ID"/></createIndex>
+        <createIndex schemaName="alloc" indexName="IDX_ALLOC_OBJECT_OBJECT_KIND_ID" tableName="ALLOC_OBJECT"><column name="OBJECT_KIND_ID"/></createIndex>
+        <addForeignKeyConstraint baseTableSchemaName="alloc" baseTableName="METRIC" baseColumnNames="METRIC_KIND_ID" constraintName="FK_METRIC_METRIC_KIND_ID" referencedTableSchemaName="alloc" referencedTableName="METRIC_KIND" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableSchemaName="alloc" baseTableName="OBJECT_GROUP" baseColumnNames="OBJECT_KIND_ID" constraintName="FK_OBJECT_GROUP_OBJECT_KIND_ID" referencedTableSchemaName="alloc" referencedTableName="OBJECT_KIND" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableSchemaName="alloc" baseTableName="ALLOC_OBJECT" baseColumnNames="OBJECT_KIND_ID" constraintName="FK_ALLOC_OBJECT_OBJECT_KIND_ID" referencedTableSchemaName="alloc" referencedTableName="OBJECT_KIND" referencedColumnNames="ID"/>
+    </changeSet>
+
+    <changeSet id="160-4" author="allocation" context="demo">
+        <sql><![CDATA[
+            UPDATE alloc.object_group SET object_kind_id = '00000000-0000-7000-8000-000000001203' WHERE group_code = 'ATM';
+            UPDATE alloc.object_group SET object_kind_id = '00000000-0000-7000-8000-000000001204' WHERE group_code = 'PRODUCT';
+            UPDATE alloc.object_group SET object_kind_id = '00000000-0000-7000-8000-000000001201' WHERE group_code = 'BUSINESS';
+            UPDATE alloc.object_group SET object_kind_id = '00000000-0000-7000-8000-000000001202' WHERE group_code = 'DEPT';
+        ]]></sql>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="170-1" author="allocation">
+        <createTable schemaName="alloc" tableName="LINK_LOAD">
+            <column name="ID" type="${uuid.type}"><constraints primaryKey="true" primaryKeyName="PK_LINK_LOAD" nullable="false"/></column>
+            <column name="VERSION" type="int"><constraints nullable="false"/></column>
+            <column name="SYS_CODE" type="varchar(20)"><constraints nullable="false"/></column>
+            <column name="NAME" type="varchar(256)"><constraints nullable="false"/></column>
+            <column name="LINK_TYPE_ID" type="${uuid.type}"><constraints nullable="false"/></column>
+            <column name="FROM_GROUP_ID" type="${uuid.type}"><constraints nullable="false"/></column>
+            <column name="TO_GROUP_ID" type="${uuid.type}"><constraints nullable="false"/></column>
+            <column name="WEIGHT_MODE" type="varchar(12)"><constraints nullable="false"/></column>
+            <column name="WEIGHT_PCT" type="decimal(9,4)"/>
+            <column name="WEIGHT_AMOUNT" type="decimal(28,2)"/>
+            <column name="WEIGHT_METRIC_ID" type="${uuid.type}"/>
+            <column name="LOAD_SQL" type="clob"><constraints nullable="false"/></column>
+            <column name="SCHEDULE_CRON" type="varchar(64)"/>
+            <column name="START_DATE" type="date"><constraints nullable="false"/></column>
+            <column name="DESCRIPTION" type="varchar(512)"/>
+            <column name="LAST_SYNC_AT" type="timestamp"/>
+            <column name="LAST_SYNC_STATUS" type="varchar(16)"/>
+            <column name="CREATED_BY" type="varchar(100)"/>
+            <column name="CREATED_DATE" type="timestamp with time zone"/>
+            <column name="LAST_MODIFIED_BY" type="varchar(100)"/>
+            <column name="LAST_MODIFIED_DATE" type="timestamp with time zone"/>
+        </createTable>
+        <createIndex schemaName="alloc" indexName="IDX_LINK_LOAD_SYS_CODE" tableName="LINK_LOAD" unique="true"><column name="SYS_CODE"/></createIndex>
+        <createIndex schemaName="alloc" indexName="IDX_LINK_LOAD_LINK_TYPE_ID" tableName="LINK_LOAD"><column name="LINK_TYPE_ID"/></createIndex>
+        <createIndex schemaName="alloc" indexName="IDX_LINK_LOAD_FROM_GROUP_ID" tableName="LINK_LOAD"><column name="FROM_GROUP_ID"/></createIndex>
+        <createIndex schemaName="alloc" indexName="IDX_LINK_LOAD_TO_GROUP_ID" tableName="LINK_LOAD"><column name="TO_GROUP_ID"/></createIndex>
+        <createIndex schemaName="alloc" indexName="IDX_LINK_LOAD_WEIGHT_METRIC_ID" tableName="LINK_LOAD"><column name="WEIGHT_METRIC_ID"/></createIndex>
+        <addForeignKeyConstraint baseTableSchemaName="alloc" baseTableName="LINK_LOAD" baseColumnNames="LINK_TYPE_ID" constraintName="FK_LINK_LOAD_LINK_TYPE_ID" referencedTableSchemaName="alloc" referencedTableName="LINK_TYPE" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableSchemaName="alloc" baseTableName="LINK_LOAD" baseColumnNames="FROM_GROUP_ID" constraintName="FK_LINK_LOAD_FROM_GROUP_ID" referencedTableSchemaName="alloc" referencedTableName="OBJECT_GROUP" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableSchemaName="alloc" baseTableName="LINK_LOAD" baseColumnNames="TO_GROUP_ID" constraintName="FK_LINK_LOAD_TO_GROUP_ID" referencedTableSchemaName="alloc" referencedTableName="OBJECT_GROUP" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableSchemaName="alloc" baseTableName="LINK_LOAD" baseColumnNames="WEIGHT_METRIC_ID" constraintName="FK_LINK_LOAD_WEIGHT_METRIC_ID" referencedTableSchemaName="alloc" referencedTableName="METRIC" referencedColumnNames="ID"/>
+    </changeSet>
+
+    <changeSet id="170-2" author="allocation">
+        <addColumn schemaName="alloc" tableName="OBJECT_LINK">
+            <column name="ORIGIN" type="varchar(12)" defaultValue="MANUAL"><constraints nullable="false"/></column>
+            <column name="LINK_LOAD_ID" type="${uuid.type}"/>
+        </addColumn>
+        <createIndex schemaName="alloc" indexName="IDX_OBJECT_LINK_LINK_LOAD_ID" tableName="OBJECT_LINK"><column name="LINK_LOAD_ID"/></createIndex>
+        <addForeignKeyConstraint baseTableSchemaName="alloc" baseTableName="OBJECT_LINK" baseColumnNames="LINK_LOAD_ID" constraintName="FK_OBJECT_LINK_LINK_LOAD_ID" referencedTableSchemaName="alloc" referencedTableName="LINK_LOAD" referencedColumnNames="ID"/>
+        <createTable schemaName="alloc" tableName="OBJECT_LINK_MEMBER">
+            <column name="ID" type="${uuid.type}"><constraints primaryKey="true" primaryKeyName="PK_OBJECT_LINK_MEMBER" nullable="false"/></column>
+            <column name="VERSION" type="int"><constraints nullable="false"/></column>
+            <column name="LINK_ID" type="${uuid.type}"><constraints nullable="false"/></column>
+            <column name="SIDE" type="varchar(8)"><constraints nullable="false"/></column>
+            <column name="OBJECT_ID" type="${uuid.type}"><constraints nullable="false"/></column>
+            <column name="WEIGHT_PCT" type="decimal(9,4)"/>
+        </createTable>
+        <createIndex schemaName="alloc" indexName="IDX_OBJECT_LINK_MEMBER_LINK_ID" tableName="OBJECT_LINK_MEMBER"><column name="LINK_ID"/></createIndex>
+        <createIndex schemaName="alloc" indexName="IDX_OBJECT_LINK_MEMBER_OBJECT_ID" tableName="OBJECT_LINK_MEMBER"><column name="OBJECT_ID"/></createIndex>
+        <addUniqueConstraint schemaName="alloc" tableName="OBJECT_LINK_MEMBER" columnNames="LINK_ID, SIDE, OBJECT_ID" constraintName="UK_OBJECT_LINK_MEMBER"/>
+        <addForeignKeyConstraint baseTableSchemaName="alloc" baseTableName="OBJECT_LINK_MEMBER" baseColumnNames="LINK_ID" constraintName="FK_OBJECT_LINK_MEMBER_LINK_ID" referencedTableSchemaName="alloc" referencedTableName="OBJECT_LINK" referencedColumnNames="ID" onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableSchemaName="alloc" baseTableName="OBJECT_LINK_MEMBER" baseColumnNames="OBJECT_ID" constraintName="FK_OBJECT_LINK_MEMBER_OBJECT_ID" referencedTableSchemaName="alloc" referencedTableName="ALLOC_OBJECT" referencedColumnNames="ID"/>
+        <addColumn schemaName="alloc" tableName="CALC_RUN"><column name="LINK_LOAD_ID" type="${uuid.type}"/></addColumn>
+        <createIndex schemaName="alloc" indexName="IDX_CALC_RUN_LINK_LOAD_ID" tableName="CALC_RUN"><column name="LINK_LOAD_ID"/></createIndex>
+        <addForeignKeyConstraint baseTableSchemaName="alloc" baseTableName="CALC_RUN" baseColumnNames="LINK_LOAD_ID" constraintName="FK_CALC_RUN_LINK_LOAD_ID" referencedTableSchemaName="alloc" referencedTableName="LINK_LOAD" referencedColumnNames="ID"/>
+    </changeSet>
+
+    <changeSet id="170-3" author="allocation" dbms="postgresql">
+        <sql><![CDATA[ALTER TABLE alloc.LINK_LOAD ADD CONSTRAINT CK_LINK_LOAD_WEIGHT_MODE CHECK (WEIGHT_MODE IN ('FIXED_PCT', 'EQUAL', 'METRIC', 'METRIC_PCT', 'METRIC_SUM', 'FIXED_SUM', 'NONE'))]]></sql>
+        <sql><![CDATA[ALTER TABLE alloc.OBJECT_LINK ADD CONSTRAINT CK_OBJECT_LINK_ORIGIN CHECK (ORIGIN IN ('MANUAL', 'AUTO') AND (ORIGIN = 'AUTO') = (LINK_LOAD_ID IS NOT NULL))]]></sql>
+        <sql><![CDATA[ALTER TABLE alloc.OBJECT_LINK_MEMBER ADD CONSTRAINT CK_OBJECT_LINK_MEMBER_SIDE CHECK (SIDE IN ('FROM', 'TO'))]]></sql>
+        <sql><![CDATA[ALTER TABLE alloc.CALC_RUN DROP CONSTRAINT CK_CALC_RUN_KIND]]></sql>
+        <sql><![CDATA[ALTER TABLE alloc.CALC_RUN ADD CONSTRAINT CK_CALC_RUN_KIND CHECK (RUN_KIND IN ('OBJECT_LOAD', 'METRIC', 'MODEL', 'LINK_LOAD'))]]></sql>
+        <sql><![CDATA[ALTER TABLE alloc.CALC_RUN DROP CONSTRAINT CK_CALC_RUN_REF]]></sql>
+        <sql><![CDATA[ALTER TABLE alloc.CALC_RUN ADD CONSTRAINT CK_CALC_RUN_REF CHECK ((RUN_KIND <> 'OBJECT_LOAD' OR OBJECT_GROUP_ID IS NOT NULL) AND (RUN_KIND <> 'METRIC' OR METRIC_ID IS NOT NULL) AND (RUN_KIND <> 'MODEL' OR MODEL_ID IS NOT NULL) AND (RUN_KIND <> 'LINK_LOAD' OR LINK_LOAD_ID IS NOT NULL))]]></sql>
+    </changeSet>
+
+</databaseChangeLog>

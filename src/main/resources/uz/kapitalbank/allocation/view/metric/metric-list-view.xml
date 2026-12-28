@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      xmlns:c="http://jmix.io/schema/flowui/jpql-condition"
+      title="msg://MetricListView.title"
+      focusComponent="metricsDataGrid">
+    <data>
+        <collection id="metricsDc"
+                    class="uz.kapitalbank.allocation.entity.Metric">
+            <fetchPlan extends="_base">
+                <property name="metricGroup" fetchPlan="_instance_name"/>
+                <property name="valueType" fetchPlan="_instance_name"/>
+                <property name="metricKind" fetchPlan="_instance_name"/>
+                <property name="businessOwner" fetchPlan="_instance_name"/>
+                <property name="calcPeriod" fetchPlan="_instance_name"/>
+                <property name="objectGroup" fetchPlan="_instance_name"/>
+                <property name="linkedGroup" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="metricsDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from Metric e order by e.metricCode]]>
+                    <condition>
+                        <c:jpql>
+                            <c:where>e.metricGroup.id in :groupIds</c:where>
+                        </c:jpql>
+                    </condition>
+                </query>
+            </loader>
+        </collection>
+        <collection id="metricGroupsDc" class="uz.kapitalbank.allocation.entity.MetricGroup">
+            <fetchPlan extends="_base">
+                <property name="parent" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="metricGroupsDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from MetricGroup e order by e.groupName]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <actions>
+        <action id="selectAction" type="lookup_select"/>
+        <action id="discardAction" type="lookup_discard"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+        <urlQueryParameters>
+            <genericFilter component="genericFilter"/>
+            <pagination component="pagination"/>
+        </urlQueryParameters>
+    </facets>
+    <layout>
+        <genericFilter id="genericFilter" dataLoader="metricsDl">
+            <properties include=".*"/>
+        </genericFilter>
+        <hbox id="buttonsPanel" classNames="alloc-actions-panel" wrap="true" width="100%">
+            <startSlot>
+                <button id="createButton" action="metricsDataGrid.createAction"/>
+                <button id="editButton" action="metricsDataGrid.editAction"/>
+                <button id="removeButton" action="metricsDataGrid.removeAction"/>
+            </startSlot>
+            <endSlot>
+                <simplePagination id="pagination" dataLoader="metricsDl"/>
+            </endSlot>
+        </hbox>
+        <split id="split" width="100%" height="100%" minHeight="24em" splitterPosition="22">
+            <treeDataGrid id="metricGroupsDataGrid" hierarchyProperty="parent" dataContainer="metricGroupsDc"
+                          width="100%" height="100%">
+                <columns>
+                    <column property="groupName" header="msg://groupTree"/>
+                </columns>
+            </treeDataGrid>
+        <dataGrid id="metricsDataGrid"
+                  width="100%"
+                  height="100%"
+                  minHeight="20em"
+                  columnReorderingAllowed="true"
+                  dataContainer="metricsDc">
+            <actions>
+                <action id="createAction" type="list_create"/>
+                <action id="editAction" type="list_edit"/>
+                <action id="removeAction" type="list_remove"/>
+            </actions>
+            <columns resizable="true">
+                <column property="metricCode" filterable="true"/>
+                <column property="metricName" filterable="true"/>
+                <column property="metricGroup"/>
+                <column property="valueType" filterable="true"/>
+                <column property="metricKind" filterable="true"/>
+                <column property="businessOwner"/>
+                <column property="calcPeriod" filterable="true"/>
+                <column property="grain" filterable="true"/>
+                <column property="calcKind" filterable="true"/>
+                <column property="active" filterable="true"/>
+            </columns>
+        </dataGrid>
+        </split>
+        <hbox id="lookupActions" visible="false">
+            <button id="selectButton" action="selectAction"/>
+            <button id="discardButton" action="discardAction"/>
+        </hbox>
+    </layout>
+</view>

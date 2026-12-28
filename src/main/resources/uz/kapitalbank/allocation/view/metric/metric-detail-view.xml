@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://MetricDetailView.title"
+      focusComponent="form">
+    <data>
+        <instance id="metricDc"
+                  class="uz.kapitalbank.allocation.entity.Metric">
+            <fetchPlan extends="_base">
+                <property name="metricGroup" fetchPlan="_instance_name"/>
+                <property name="valueType" fetchPlan="_instance_name"/>
+                <property name="metricKind" fetchPlan="_instance_name"/>
+                <property name="businessOwner" fetchPlan="_instance_name"/>
+                <property name="calcPeriod" fetchPlan="_base"/>
+                <property name="objectGroup" fetchPlan="_instance_name"/>
+                <property name="linkedGroup" fetchPlan="_instance_name"/>
+                <property name="documents" fetchPlan="_base"/>
+            </fetchPlan>
+            <loader/>
+            <collection id="documentsDc" property="documents"/>
+        </instance>
+    </data>
+    <actions>
+        <action id="saveCloseAction" type="detail_saveClose"/>
+        <action id="closeAction" type="detail_close"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout>
+        <tabSheet id="tabSheet" width="100%">
+            <tab id="mainTab" label="msg://tab.main">
+                <vbox id="mainBox" padding="false" width="100%">
+        <formLayout id="form" dataContainer="metricDc">
+            <responsiveSteps>
+                <responsiveStep minWidth="0" columns="1"/>
+                <responsiveStep minWidth="40em" columns="2"/>
+            </responsiveSteps>
+            <textField id="metricCodeField" property="metricCode"/>
+            <entityComboBox id="metricGroupField" property="metricGroup">
+                <actions>
+                    <action id="metricGroupFieldClear" type="entity_clear"/>
+                </actions>
+                <itemsQuery class="uz.kapitalbank.allocation.entity.MetricGroup"
+                            searchStringFormat="(?i)%${inputString}%"
+                            escapeValueForLike="true">
+                    <query>
+                        <![CDATA[select e from MetricGroup e where e.groupName like :searchString escape '\' order by e.groupName]]>
+                    </query>
+                </itemsQuery>
+            </entityComboBox>
+            <textField id="metricNameField" property="metricName"/>
+            <entityComboBox id="valueTypeField" property="valueType">
+                <actions>
+                    <action id="valueTypeFieldClear" type="entity_clear"/>
+                </actions>
+                <itemsQuery class="uz.kapitalbank.allocation.entity.MetricValueType"
+                            searchStringFormat="(?i)%${inputString}%"
+                            escapeValueForLike="true">
+                    <query>
+                        <![CDATA[select e from MetricValueType e where e.name like :searchString escape '\' order by e.name]]>
+                    </query>
+                </itemsQuery>
+            </entityComboBox>
+            <entityComboBox id="metricKindField" property="metricKind">
+                <actions>
+                    <action id="metricKindFieldClear" type="entity_clear"/>
+                </actions>
+                <itemsQuery class="uz.kapitalbank.allocation.entity.MetricKind"
+                            searchStringFormat="(?i)%${inputString}%"
+                            escapeValueForLike="true">
+                    <query>
+                        <![CDATA[select e from MetricKind e where e.name like :searchString escape '\' order by e.name]]>
+                    </query>
+                </itemsQuery>
+            </entityComboBox>
+            <entityComboBox id="businessOwnerField" property="businessOwner">
+                <actions>
+                    <action id="businessOwnerFieldClear" type="entity_clear"/>
+                </actions>
+                <itemsQuery class="uz.kapitalbank.allocation.entity.User"
+                            searchStringFormat="(?i)%${inputString}%"
+                            escapeValueForLike="true">
+                    <query>
+                        <![CDATA[select e from User e where e.active = true and (e.username like :searchString escape '\' or e.lastName like :searchString escape '\' or e.firstName like :searchString escape '\') order by e.username]]>
+                    </query>
+                </itemsQuery>
+            </entityComboBox>
+            <entityComboBox id="calcPeriodField" property="calcPeriod">
+                <actions>
+                    <action id="calcPeriodFieldClear" type="entity_clear"/>
+                </actions>
+                <itemsQuery class="uz.kapitalbank.allocation.entity.CalcPeriod"
+                            searchStringFormat="(?i)%${inputString}%"
+                            escapeValueForLike="true">
+                    <query>
+                        <![CDATA[select e from CalcPeriod e where e.name like :searchString escape '\' order by e.name]]>
+                    </query>
+                </itemsQuery>
+            </entityComboBox>
+            <comboBox id="grainField" property="grain"/>
+            <entityComboBox id="objectGroupField" property="objectGroup">
+                <actions>
+                    <action id="objectGroupFieldLookup" type="entity_lookup"/>
+                    <action id="objectGroupFieldClear" type="entity_clear"/>
+                </actions>
+                <itemsQuery class="uz.kapitalbank.allocation.entity.ObjectGroup"
+                            searchStringFormat="(?i)%${inputString}%"
+                            escapeValueForLike="true">
+                    <query>
+                        <![CDATA[select e from ObjectGroup e where e.groupName like :searchString escape '\' order by e.groupName]]>
+                    </query>
+                </itemsQuery>
+            </entityComboBox>
+            <entityComboBox id="linkedGroupField" property="linkedGroup">
+                <actions>
+                    <action id="linkedGroupFieldLookup" type="entity_lookup"/>
+                    <action id="linkedGroupFieldClear" type="entity_clear"/>
+                </actions>
+                <itemsQuery class="uz.kapitalbank.allocation.entity.ObjectGroup"
+                            searchStringFormat="(?i)%${inputString}%"
+                            escapeValueForLike="true">
+                    <query>
+                        <![CDATA[select e from ObjectGroup e where e.groupName like :searchString escape '\' order by e.groupName]]>
+                    </query>
+                </itemsQuery>
+            </entityComboBox>
+            <checkbox id="activeField" property="active" required="false"/>
+            <textField id="scheduleCronField" property="scheduleCron"/>
+            <datePicker id="startDateField" property="startDate"/>
+            <datePicker id="endDateField" property="endDate"/>
+            <textArea id="descriptionField" property="description" height="6em"/>
+        </formLayout>
+                </vbox>
+            </tab>
+            <tab id="calcTab" label="msg://tab.calc">
+                <vbox id="calcBox" padding="false" width="100%">
+                    <formLayout id="calcForm" dataContainer="metricDc">
+                        <responsiveSteps>
+                            <responsiveStep minWidth="0" columns="1"/>
+                            <responsiveStep minWidth="40em" columns="2"/>
+                        </responsiveSteps>
+                        <comboBox id="calcKindField" property="calcKind"/>
+                        <textArea id="formulaField" property="formula" height="6em" colspan="2" helperText="msg://formulaHint"/>
+                        <codeEditor id="valueSqlField" property="valueSql" mode="SQL" height="14em" width="100%" showLineNumbers="true" colspan="2"/>
+                    </formLayout>
+                    <span id="sqlHint"/>
+                    <formLayout id="detailForm" dataContainer="metricDc">
+                        <codeEditor id="detailSqlField" property="detailSql" mode="SQL" height="10em" width="100%" showLineNumbers="true" colspan="2"/>
+                    </formLayout>
+                    <span id="detailSqlHint" text="msg://detailSqlHint"/>
+                    <hbox id="runActions" alignItems="BASELINE">
+                        <datePicker id="periodField" label="msg://period"/>
+                        <button id="testRunButton" text="msg://testRun" icon="PLAY"/>
+                        <button id="calculateButton" text="msg://calculate" icon="CALC"/>
+                        <button id="showDetailButton" text="msg://showDetail" icon="TABLE"/>
+                    </hbox>
+                    <vbox id="historyBox" padding="false" width="100%"/>
+                </vbox>
+            </tab>
+            <tab id="descriptionTab" label="msg://tab.description">
+                <vbox id="descriptionBox" padding="false" width="100%">
+                    <textArea id="longDescriptionField" dataContainer="metricDc" property="longDescription"
+                              width="100%" height="30em"/>
+                </vbox>
+            </tab>
+            <tab id="documentsTab" label="msg://tab.documents">
+                <vbox id="documentsBox" padding="false" width="100%">
+                    <hbox id="documentButtonsPanel">
+                        <button id="createDocumentButton" action="documentsDataGrid.createAction"/>
+                        <button id="editDocumentButton" action="documentsDataGrid.editAction"/>
+                        <button id="removeDocumentButton" action="documentsDataGrid.removeAction"/>
+                    </hbox>
+                    <dataGrid id="documentsDataGrid" dataContainer="documentsDc" width="100%" minHeight="16em">
+                        <actions>
+                            <action id="createAction" type="list_create">
+                                <properties>
+                                    <property name="openMode" value="DIALOG"/>
+                                </properties>
+                            </action>
+                            <action id="editAction" type="list_edit">
+                                <properties>
+                                    <property name="openMode" value="DIALOG"/>
+                                </properties>
+                            </action>
+                            <action id="removeAction" type="list_remove"/>
+                        </actions>
+                        <columns resizable="true">
+                            <column property="name"/>
+                            <column key="download" header="msg://documentFile" sortable="false"/>
+                            <column property="startDate"/>
+                            <column property="endDate"/>
+                            <column property="createdBy"/>
+                        </columns>
+                    </dataGrid>
+                </vbox>
+            </tab>
+        </tabSheet>
+        <hbox id="detailActions">
+            <button id="saveAndCloseButton" action="saveCloseAction"/>
+            <button id="closeButton" action="closeAction"/>
+        </hbox>
+    </layout>
+</view>

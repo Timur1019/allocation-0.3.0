@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      xmlns:c="http://jmix.io/schema/flowui/jpql-condition"
+      title="msg://ObjectPickerView.title"
+      focusComponent="objectsDataGrid">
+    <data>
+        <collection id="groupsDc" class="uz.kapitalbank.allocation.entity.ObjectGroup">
+            <fetchPlan extends="_base">
+                <property name="parent" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="groupsDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from ObjectGroup e order by e.sortOrder, e.groupName]]>
+                    <condition>
+                        <c:jpql>
+                            <c:where>e.id in :scopeIds</c:where>
+                        </c:jpql>
+                    </condition>
+                </query>
+            </loader>
+        </collection>
+        <collection id="objectsDc" class="uz.kapitalbank.allocation.entity.AllocObject">
+            <fetchPlan extends="_base">
+                <property name="objectGroup" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="objectsDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from AllocObject e order by e.objectCode]]>
+                    <condition>
+                        <and>
+                            <c:jpql>
+                                <c:where>e.objectGroup.id in :scopeIds</c:where>
+                            </c:jpql>
+                            <c:jpql>
+                                <c:where>e.objectGroup.id in :groupIds</c:where>
+                            </c:jpql>
+                            <c:jpql>
+                                <c:where>e.startDate &lt;= :activeOn and (e.endDate is null or e.endDate >= :activeOn)</c:where>
+                            </c:jpql>
+                            <c:jpql>
+                                <c:where>(lower(e.objectName) like :search or lower(e.objectCode) like :search)</c:where>
+                            </c:jpql>
+                        </and>
+                    </condition>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <actions>
+        <action id="selectAction" type="lookup_select"/>
+        <action id="discardAction" type="lookup_discard"/>
+    </actions>
+    <layout>
+        <textField id="searchField" label="msg://search" width="24em" clearButtonVisible="true"/>
+        <split id="split" width="100%" height="100%" minHeight="26em" splitterPosition="35">
+            <treeDataGrid id="groupsDataGrid" hierarchyProperty="parent" dataContainer="groupsDc"
+                          width="100%" height="100%">
+                <columns>
+                    <column property="groupName"/>
+                </columns>
+            </treeDataGrid>
+            <dataGrid id="objectsDataGrid" dataContainer="objectsDc" width="100%" height="100%">
+                <columns resizable="true">
+                    <column property="objectCode" filterable="true"/>
+                    <column property="objectName" filterable="true"/>
+                    <column property="objectGroup"/>
+                </columns>
+            </dataGrid>
+        </split>
+        <hbox id="lookupActions">
+            <button id="selectButton" action="selectAction"/>
+            <button id="discardButton" action="discardAction"/>
+        </hbox>
+    </layout>
+</view>
