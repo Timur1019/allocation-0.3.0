@@ -5,37 +5,6 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <changeSet id="150-1" author="allocation" dbms="postgresql" context="demo">
-        <preConditions onFail="MARK_RAN">
-            <sqlCheck expectedResult="1">select count(*) from alloc.alloc_step where id = '00000000-0000-7000-8000-000000001012' and link_source = 'SUBJECT_LINK'</sqlCheck>
-        </preConditions>
-        <sql><![CDATA[
-            INSERT INTO alloc.object_group (id, version, sys_code, group_code, group_name, fill_mode, sort_order, start_date, created_by)
-            VALUES ('00000000-0000-7000-8000-000000000512', 1, 'OBG-D012', 'DEPT', 'Подразделения', 'MANUAL', 11, date '2025-01-01', 'INIT');
-
-            INSERT INTO alloc.alloc_object (id, version, sys_code, group_id, object_code, object_name, start_date, created_by) VALUES
-                ('00000000-0000-7000-8000-000000000614', 1, 'OBJ-D014', '00000000-0000-7000-8000-000000000512', 'RETAIL_DEPT', 'Департамент розничного бизнеса', date '2025-01-01', 'INIT'),
-                ('00000000-0000-7000-8000-000000000615', 1, 'OBJ-D015', '00000000-0000-7000-8000-000000000512', 'CARD_BACK', 'Департамент карточного бэк-офиса', date '2025-01-01', 'INIT'),
-                ('00000000-0000-7000-8000-000000000616', 1, 'OBJ-D016', '00000000-0000-7000-8000-000000000512', 'PAYMENT_SYSTEMS', 'Департамент платёжных систем', date '2025-01-01', 'INIT'),
-                ('00000000-0000-7000-8000-000000000617', 1, 'OBJ-D017', '00000000-0000-7000-8000-000000000512', 'IT_DEPT', 'Департамент информационных технологий', date '2025-01-01', 'INIT');
-
-            INSERT INTO alloc.object_link (id, version, sys_code, link_type_id, from_object_id, to_group_id, weight_mode, weight_pct, description, start_date, created_by) VALUES
-                ('00000000-0000-7000-8000-000000000705', 1, 'LNK-D005', '00000000-0000-7000-8000-000000000102', '00000000-0000-7000-8000-000000000614', '00000000-0000-7000-8000-000000000509', 'NONE', NULL, 'Владелец банкоматов, расходы не распределяются', date '2025-01-01', 'INIT'),
-                ('00000000-0000-7000-8000-000000000706', 1, 'LNK-D006', '00000000-0000-7000-8000-000000000102', '00000000-0000-7000-8000-000000000615', '00000000-0000-7000-8000-000000000509', 'FIXED_PCT', 50, 'Половина расходов бэк-офиса на банкоматы', date '2025-01-01', 'INIT'),
-                ('00000000-0000-7000-8000-000000000707', 1, 'LNK-D007', '00000000-0000-7000-8000-000000000102', '00000000-0000-7000-8000-000000000616', '00000000-0000-7000-8000-000000000509', 'EQUAL', NULL, 'Расходы департамента на все банкоматы', date '2025-01-01', 'INIT');
-
-            DELETE FROM alloc.metric_value WHERE metric_id = '00000000-0000-7000-8000-000000000912';
-            UPDATE alloc.metric
-               SET grain = 'OBJECT',
-                   object_group_id = '00000000-0000-7000-8000-000000000512',
-                   value_sql = replace(value_sql, 'AS subject_code', 'AS object_code')
-             WHERE id = '00000000-0000-7000-8000-000000000912';
-            UPDATE alloc.alloc_step
-               SET link_source = 'OBJECT_LINK', from_group_id = '00000000-0000-7000-8000-000000000512'
-             WHERE id = '00000000-0000-7000-8000-000000001012';
-        ]]></sql>
-    </changeSet>
-
     <changeSet id="150-2" author="allocation" dbms="postgresql">
         <validCheckSum>9:6777844777e5529a0afbfe40e7fb9db4</validCheckSum>
         <sql><![CDATA[

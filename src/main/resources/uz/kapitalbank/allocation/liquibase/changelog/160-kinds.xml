@@ -60,13 +60,5 @@
         <addForeignKeyConstraint baseTableSchemaName="alloc" baseTableName="ALLOC_OBJECT" baseColumnNames="OBJECT_KIND_ID" constraintName="FK_ALLOC_OBJECT_OBJECT_KIND_ID" referencedTableSchemaName="alloc" referencedTableName="OBJECT_KIND" referencedColumnNames="ID"/>
     </changeSet>
 
-    <changeSet id="160-4" author="allocation" context="demo">
-        <sql><![CDATA[
-            UPDATE alloc.object_group SET object_kind_id = '00000000-0000-7000-8000-000000001203' WHERE group_code = 'ATM';
-            UPDATE alloc.object_group SET object_kind_id = '00000000-0000-7000-8000-000000001204' WHERE group_code = 'PRODUCT';
-            UPDATE alloc.object_group SET object_kind_id = '00000000-0000-7000-8000-000000001201' WHERE group_code = 'BUSINESS';
-            UPDATE alloc.object_group SET object_kind_id = '00000000-0000-7000-8000-000000001202' WHERE group_code = 'DEPT';
-        ]]></sql>
-    </changeSet>
-
 </databaseChangeLog>
+
