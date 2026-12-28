@@ -4,6 +4,7 @@ import io.jmix.core.DataManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -15,6 +16,8 @@ import uz.kapitalbank.allocation.entity.LinkType;
 import uz.kapitalbank.allocation.entity.ObjectGroup;
 import uz.kapitalbank.allocation.entity.ObjectLink;
 import uz.kapitalbank.allocation.entity.WeightMode;
+import uz.kapitalbank.allocation.integration.DataSourceCatalog;
+import uz.kapitalbank.allocation.integration.SqlQuery;
 import uz.kapitalbank.allocation.integration.SqlQueryException;
 import uz.kapitalbank.allocation.integration.SqlQueryResult;
 import uz.kapitalbank.allocation.integration.SqlQueryRunner;
@@ -30,6 +33,8 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @SpringBootTest
@@ -80,6 +85,16 @@ class LinkLoaderTest {
 
         assertThat(result.created()).isEqualTo(3);
         assertThat(links()).isEmpty();
+    }
+
+    @Test
+    void loadQueryRunsInStarRocks() {
+        loader.preview(linkLoad);
+
+        ArgumentCaptor<SqlQuery> query = ArgumentCaptor.forClass(SqlQuery.class);
+        verify(sqlQueryRunner, atLeastOnce()).run(query.capture());
+        assertThat(query.getValue().dataSourceCode()).isEqualTo(DataSourceCatalog.STARROCKS_SOURCE);
+        assertThat(query.getValue().sql()).isEqualTo("select 1");
     }
 
     @Test

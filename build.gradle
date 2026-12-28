@@ -42,11 +42,14 @@ dependencies {
     implementation 'io.jmix.datatools:jmix-datatools-flowui-starter'
     implementation 'io.jmix.superset:jmix-superset-starter'
     implementation 'io.jmix.superset:jmix-superset-flowui-starter'
+    implementation 'org.postgresql:postgresql'
+    implementation 'com.mysql:mysql-connector-j'
 
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'com.vaadin:vaadin-dev'
 
     runtimeOnly 'org.postgresql:postgresql'
+    runtimeOnly 'com.mysql:mysql-connector-j'
     runtimeOnly 'org.hsqldb:hsqldb'
 
     testImplementation('org.springframework.boot:spring-boot-starter-test') {

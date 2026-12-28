@@ -165,7 +165,7 @@ public class QueryPanels {
             return;
         }
         try {
-            SqlQueryResult result = sqlQueryRunner.run(new SqlQuery(DataSourceCatalog.DEFAULT_SOURCE, detailSql,
+            SqlQueryResult result = sqlQueryRunner.run(new SqlQuery(DataSourceCatalog.STARROCKS_SOURCE, detailSql,
                     parameters, SqlQuery.CHECK_TIMEOUT, DETAIL_ROWS));
             showTable(result.columns(), result.rows());
         } catch (SqlQueryException e) {

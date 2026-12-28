@@ -7,6 +7,7 @@ import io.jmix.core.DataManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -25,6 +26,7 @@ import uz.kapitalbank.allocation.entity.MetricValueType;
 import uz.kapitalbank.allocation.entity.ObjectGroup;
 import uz.kapitalbank.allocation.entity.RunStatus;
 import uz.kapitalbank.allocation.entity.TriggerType;
+import uz.kapitalbank.allocation.integration.DataSourceCatalog;
 import uz.kapitalbank.allocation.integration.SqlQuery;
 import uz.kapitalbank.allocation.integration.SqlQueryException;
 import uz.kapitalbank.allocation.integration.SqlQueryResult;
@@ -42,6 +44,8 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @SpringBootTest
@@ -109,6 +113,18 @@ class MetricCalculatorTest {
         assertThat(values).containsOnlyKeys("A", "B", "C");
         assertThat(values.get("A").getVal()).isEqualByComparingTo("20");
         assertThat(values.get("A").getPeriodEnd()).isEqualTo(OCT_31);
+    }
+
+    @Test
+    void scriptRunsInStarRocksWithPeriodParameters() {
+        calculator.test(total, OCT_1, OCT_31);
+
+        ArgumentCaptor<SqlQuery> query = ArgumentCaptor.forClass(SqlQuery.class);
+        verify(sqlQueryRunner, atLeastOnce()).run(query.capture());
+        assertThat(query.getValue().dataSourceCode()).isEqualTo(DataSourceCatalog.STARROCKS_SOURCE);
+        assertThat(query.getValue().parameters())
+                .containsEntry("period_start", OCT_1)
+                .containsEntry("period_end", OCT_31);
     }
 
     @Test

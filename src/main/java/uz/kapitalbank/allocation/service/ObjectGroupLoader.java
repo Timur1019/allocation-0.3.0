@@ -105,7 +105,7 @@ public class ObjectGroupLoader {
 
     private ObjectLoadResult sync(ObjectGroup group, String loadSql, Duration timeout, boolean apply) {
         SqlQueryResult result = sqlQueryRunner.run(
-                new SqlQuery(DataSourceCatalog.DEFAULT_SOURCE, loadSql, Map.of(), timeout, 0));
+                new SqlQuery(DataSourceCatalog.STARROCKS_SOURCE, loadSql, Map.of(), timeout, 0));
         requireMandatoryColumns(result);
         LocalDate today = timeSource.now().toLocalDate();
         Map<String, AllocObject> existing = loadGroupObjects(group);

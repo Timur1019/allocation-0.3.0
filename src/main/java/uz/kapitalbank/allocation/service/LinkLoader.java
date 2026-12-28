@@ -98,7 +98,7 @@ public class LinkLoader {
 
     private LinkLoadResult sync(LinkLoad load, Duration timeout, boolean apply) {
         SqlQueryResult result = sqlQueryRunner.run(
-                new SqlQuery(DataSourceCatalog.DEFAULT_SOURCE, load.getLoadSql(), Map.of(), timeout, 0));
+                new SqlQuery(DataSourceCatalog.STARROCKS_SOURCE, load.getLoadSql(), Map.of(), timeout, 0));
         requireMandatoryColumns(result);
         LocalDate today = timeSource.now().toLocalDate();
         CodeIndex donors = codeIndex(load.getFromGroup().getId());
