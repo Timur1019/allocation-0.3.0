@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+        logicalFilePath="uz/kapitalbank/allocation/liquibase/changelog/080-metrics-seed.xml">
+
+    <changeSet id="1" author="allocation">
+        <validCheckSum>9:631fda5603f38bb09a477b9108d9a772</validCheckSum>
+        <insert schemaName="alloc" tableName="CALC_PERIOD"><column name="ID" value="00000000-0000-7000-8000-000000000201"/><column name="VERSION" valueNumeric="1"/><column name="CODE" value="DAY"/><column name="NAME" value="День"/><column name="TRUNC_UNIT" value="day"/><column name="SORT_ORDER" valueNumeric="1"/></insert>
+        <insert schemaName="alloc" tableName="CALC_PERIOD"><column name="ID" value="00000000-0000-7000-8000-000000000202"/><column name="VERSION" valueNumeric="1"/><column name="CODE" value="MONTH"/><column name="NAME" value="Месяц"/><column name="TRUNC_UNIT" value="month"/><column name="SORT_ORDER" valueNumeric="2"/></insert>
+        <insert schemaName="alloc" tableName="CALC_PERIOD"><column name="ID" value="00000000-0000-7000-8000-000000000203"/><column name="VERSION" valueNumeric="1"/><column name="CODE" value="QUARTER"/><column name="NAME" value="Квартал"/><column name="TRUNC_UNIT" value="quarter"/><column name="SORT_ORDER" valueNumeric="3"/></insert>
+        <insert schemaName="alloc" tableName="CALC_PERIOD"><column name="ID" value="00000000-0000-7000-8000-000000000204"/><column name="VERSION" valueNumeric="1"/><column name="CODE" value="YEAR"/><column name="NAME" value="Год"/><column name="TRUNC_UNIT" value="year"/><column name="SORT_ORDER" valueNumeric="4"/></insert>
+        <insert schemaName="alloc" tableName="METRIC_VALUE_TYPE"><column name="ID" value="00000000-0000-7000-8000-000000000301"/><column name="VERSION" valueNumeric="1"/><column name="CODE" value="COUNT"/><column name="NAME" value="Число"/><column name="UNIT" value="шт"/><column name="IS_ADDITIVE" valueBoolean="true"/></insert>
+        <insert schemaName="alloc" tableName="METRIC_VALUE_TYPE"><column name="ID" value="00000000-0000-7000-8000-000000000302"/><column name="VERSION" valueNumeric="1"/><column name="CODE" value="AMOUNT"/><column name="NAME" value="Сумма"/><column name="UNIT" value="сум"/><column name="IS_ADDITIVE" valueBoolean="true"/></insert>
+        <insert schemaName="alloc" tableName="METRIC_VALUE_TYPE"><column name="ID" value="00000000-0000-7000-8000-000000000303"/><column name="VERSION" valueNumeric="1"/><column name="CODE" value="PERCENT"/><column name="NAME" value="Процент"/><column name="UNIT" value="%"/><column name="IS_ADDITIVE" valueBoolean="false"/></insert>
+    </changeSet>
+</databaseChangeLog>

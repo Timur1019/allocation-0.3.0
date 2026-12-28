@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://ObjectKindListView.title"
+      focusComponent="objectKindsDataGrid">
+    <data>
+        <collection id="objectKindsDc"
+                    class="uz.kapitalbank.allocation.entity.ObjectKind">
+            <fetchPlan extends="_base"/>
+            <loader id="objectKindsDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from ObjectKind e order by e.code]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <actions>
+        <action id="selectAction" type="lookup_select"/>
+        <action id="discardAction" type="lookup_discard"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+        <urlQueryParameters>
+            <genericFilter component="genericFilter"/>
+            <pagination component="pagination"/>
+        </urlQueryParameters>
+    </facets>
+    <layout>
+        <genericFilter id="genericFilter" dataLoader="objectKindsDl">
+            <properties include=".*"/>
+        </genericFilter>
+        <hbox id="buttonsPanel" classNames="alloc-actions-panel" wrap="true" width="100%">
+            <startSlot>
+                <button id="createButton" action="objectKindsDataGrid.createAction"/>
+                <button id="editButton" action="objectKindsDataGrid.editAction"/>
+                <button id="removeButton" action="objectKindsDataGrid.removeAction"/>
+            </startSlot>
+            <endSlot>
+                <simplePagination id="pagination" dataLoader="objectKindsDl"/>
+            </endSlot>
+        </hbox>
+        <dataGrid id="objectKindsDataGrid"
+                  width="100%"
+                  minHeight="20em"
+                  columnReorderingAllowed="true"
+                  dataContainer="objectKindsDc">
+            <actions>
+                <action id="createAction" type="list_create"/>
+                <action id="editAction" type="list_edit"/>
+                <action id="removeAction" type="list_remove"/>
+            </actions>
+            <columns resizable="true">
+                <column property="code" filterable="true"/>
+                <column property="name" filterable="true"/>
+                <column property="description"/>
+            </columns>
+        </dataGrid>
+        <hbox id="lookupActions" visible="false">
+            <button id="selectButton" action="selectAction"/>
+            <button id="discardButton" action="discardAction"/>
+        </hbox>
+    </layout>
+</view>

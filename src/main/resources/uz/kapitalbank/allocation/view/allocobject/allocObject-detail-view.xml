@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://AllocObjectDetailView.title"
+      focusComponent="form">
+    <data>
+        <instance id="allocObjectDc"
+                  class="uz.kapitalbank.allocation.entity.AllocObject">
+            <fetchPlan extends="_base">
+                <property name="objectGroup" fetchPlan="_instance_name">
+                    <property name="businessOwner" fetchPlan="_instance_name"/>
+                </property>
+                <property name="objectKind" fetchPlan="_instance_name"/>
+                <property name="businessOwner" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader/>
+        </instance>
+        <collection id="objectLinksDc" class="uz.kapitalbank.allocation.entity.ObjectLink"/>
+        <collection id="relatedLinksDc" class="uz.kapitalbank.allocation.entity.ObjectLink"/>
+        <collection id="metricValuesDc" class="uz.kapitalbank.allocation.entity.MetricValue"/>
+    </data>
+    <actions>
+        <action id="saveCloseAction" type="detail_saveClose"/>
+        <action id="closeAction" type="detail_close"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout>
+        <tabSheet id="tabSheet" width="100%">
+            <tab id="mainTab" label="msg://tab.main">
+                <vbox id="mainBox" padding="false" width="100%">
+        <formLayout id="form" dataContainer="allocObjectDc">
+            <responsiveSteps>
+                <responsiveStep minWidth="0" columns="1"/>
+                <responsiveStep minWidth="40em" columns="2"/>
+            </responsiveSteps>
+            <entityComboBox id="objectGroupField" property="objectGroup">
+                <actions>
+                    <action id="objectGroupFieldLookup" type="entity_lookup"/>
+                    <action id="objectGroupFieldClear" type="entity_clear"/>
+                </actions>
+                <itemsQuery class="uz.kapitalbank.allocation.entity.ObjectGroup"
+                            searchStringFormat="(?i)%${inputString}%"
+                            escapeValueForLike="true">
+                    <query>
+                        <![CDATA[select e from ObjectGroup e where e.groupName like :searchString escape '\' order by e.groupName]]>
+                    </query>
+                </itemsQuery>
+            </entityComboBox>
+            <textField id="objectCodeField" property="objectCode"/>
+            <textField id="objectNameField" property="objectName"/>
+            <textField id="shortNameField" property="shortName"/>
+            <entityComboBox id="objectKindField" property="objectKind" helperText="msg://objectKindHelp">
+                <actions>
+                    <action id="objectKindFieldClear" type="entity_clear"/>
+                </actions>
+                <itemsQuery class="uz.kapitalbank.allocation.entity.ObjectKind"
+                            searchStringFormat="(?i)%${inputString}%"
+                            escapeValueForLike="true">
+                    <query>
+                        <![CDATA[select e from ObjectKind e where e.name like :searchString escape '\' order by e.name]]>
+                    </query>
+                </itemsQuery>
+            </entityComboBox>
+            <entityComboBox id="businessOwnerField" property="businessOwner" helperText="msg://businessOwnerHelp">
+                <actions>
+                    <action id="businessOwnerFieldClear" type="entity_clear"/>
+                </actions>
+                <itemsQuery class="uz.kapitalbank.allocation.entity.User"
+                            searchStringFormat="(?i)%${inputString}%"
+                            escapeValueForLike="true">
+                    <query>
+                        <![CDATA[select e from User e where e.active = true and (e.username like :searchString escape '\' or e.lastName like :searchString escape '\' or e.firstName like :searchString escape '\') order by e.username]]>
+                    </query>
+                </itemsQuery>
+            </entityComboBox>
+            <datePicker id="startDateField" property="startDate"/>
+            <datePicker id="endDateField" property="endDate"/>
+            <textArea id="descriptionField" property="description" height="6em"/>
+        </formLayout>
+                </vbox>
+            </tab>
+            <tab id="relatedTab" label="msg://tab.related">
+                <vbox id="relatedBox" padding="false" width="100%">
+                    <checkbox id="relatedActiveOnlyField" label="msg://activeOnly"/>
+                    <dataGrid id="relatedDataGrid" dataContainer="relatedLinksDc" width="100%" minHeight="16em">
+                        <columns resizable="true">
+                            <column key="donorKind" header="msg://donorKind" sortable="false"/>
+                            <column key="donor" header="msg://donor" sortable="false"/>
+                            <column key="donorCount" header="msg://donorCount" sortable="false" textAlign="END"/>
+                            <column property="weightMode"/>
+                            <column property="weightPct"/>
+                            <column property="weightAmount"/>
+                            <column property="description" width="420px" flexGrow="1"/>
+                            <column property="startDate"/>
+                            <column property="endDate"/>
+                        </columns>
+                    </dataGrid>
+                    <span id="donorTotals"/>
+                </vbox>
+            </tab>
+            <tab id="metricsTab" label="msg://tab.metrics">
+                <vbox id="metricsBox" padding="false" width="100%">
+                    <hbox id="metricsPanel" alignItems="BASELINE">
+                        <datePicker id="metricsPeriodField" label="msg://metricsPeriod"/>
+                        <button id="createMetricButton" text="msg://createMetric" icon="PLUS"/>
+                    </hbox>
+                    <dataGrid id="metricsDataGrid" dataContainer="metricValuesDc" width="100%" minHeight="16em">
+                        <columns resizable="true">
+                            <column property="periodStart"/>
+                            <column property="metric.metricCode"/>
+                            <column property="metric.metricName"/>
+                            <column property="metric.valueType"/>
+                            <column property="val"/>
+                            <column property="metric.calcKind"/>
+                        </columns>
+                    </dataGrid>
+                </vbox>
+            </tab>
+            <tab id="economicsTab" label="msg://tab.economics">
+                <vbox id="economicsBox" padding="false" width="100%"/>
+            </tab>
+            <tab id="linksTab" label="msg://tab.links">
+                <vbox id="linksBox" padding="false" width="100%">
+                    <hbox id="linkButtonsPanel">
+                        <button id="createLinkButton" text="msg://createLink" icon="PLUS"/>
+                        <button id="editLinkButton" text="msg://editLink" icon="PENCIL"/>
+                    </hbox>
+                    <dataGrid id="objectLinksDataGrid" dataContainer="objectLinksDc" width="100%" minHeight="16em">
+                        <columns resizable="true">
+                            <column property="sysCode"/>
+                            <column property="linkType"/>
+                            <column property="fromObject"/>
+                            <column property="fromGroup"/>
+                            <column property="toObject"/>
+                            <column property="toGroup"/>
+                            <column property="weightMode"/>
+                            <column property="weightPct"/>
+                            <column property="weightAmount"/>
+                            <column property="startDate"/>
+                            <column property="endDate"/>
+                        </columns>
+                    </dataGrid>
+                </vbox>
+            </tab>
+        </tabSheet>
+        <hbox id="detailActions">
+            <button id="saveAndCloseButton" action="saveCloseAction"/>
+            <button id="closeButton" action="closeAction"/>
+        </hbox>
+    </layout>
+</view>

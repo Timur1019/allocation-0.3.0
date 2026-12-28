@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="190-1" author="allocation">
+        <addColumn schemaName="alloc" tableName="QUERY_VERSION">
+            <column name="LONG_DESCRIPTION" type="clob"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="190-2" author="allocation">
+        <addColumn schemaName="alloc" tableName="ALLOC_OBJECT"><column name="BUSINESS_OWNER_ID" type="${uuid.type}"/></addColumn>
+        <addColumn schemaName="alloc" tableName="OBJECT_GROUP"><column name="BUSINESS_OWNER_ID" type="${uuid.type}"/></addColumn>
+        <addColumn schemaName="alloc" tableName="METRIC"><column name="BUSINESS_OWNER_ID" type="${uuid.type}"/></addColumn>
+    </changeSet>
+
+    <changeSet id="190-3" author="allocation">
+        <addForeignKeyConstraint baseTableSchemaName="alloc" baseTableName="ALLOC_OBJECT" baseColumnNames="BUSINESS_OWNER_ID"
+                                 referencedTableName="USER_" referencedColumnNames="ID"
+                                 constraintName="FK_ALLOC_OBJECT_ON_BUSINESS_OWNER"/>
+        <addForeignKeyConstraint baseTableSchemaName="alloc" baseTableName="OBJECT_GROUP" baseColumnNames="BUSINESS_OWNER_ID"
+                                 referencedTableName="USER_" referencedColumnNames="ID"
+                                 constraintName="FK_OBJECT_GROUP_ON_BUSINESS_OWNER"/>
+        <addForeignKeyConstraint baseTableSchemaName="alloc" baseTableName="METRIC" baseColumnNames="BUSINESS_OWNER_ID"
+                                 referencedTableName="USER_" referencedColumnNames="ID"
+                                 constraintName="FK_METRIC_ON_BUSINESS_OWNER"/>
+        <createIndex schemaName="alloc" indexName="IDX_ALLOC_OBJECT_BUSINESS_OWNER_ID" tableName="ALLOC_OBJECT">
+            <column name="BUSINESS_OWNER_ID"/>
+        </createIndex>
+        <createIndex schemaName="alloc" indexName="IDX_OBJECT_GROUP_BUSINESS_OWNER_ID" tableName="OBJECT_GROUP">
+            <column name="BUSINESS_OWNER_ID"/>
+        </createIndex>
+        <createIndex schemaName="alloc" indexName="IDX_METRIC_BUSINESS_OWNER_ID" tableName="METRIC">
+            <column name="BUSINESS_OWNER_ID"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="190-4" author="allocation">
+        <sql><![CDATA[
+            UPDATE alloc.QUERY_VERSION v SET LONG_DESCRIPTION = m.LONG_DESCRIPTION
+            FROM alloc.METRIC m
+            WHERE v.OWNER_TYPE = 'METRIC' AND v.OWNER_ID = m.ID AND v.LONG_DESCRIPTION IS NULL
+        ]]></sql>
+    </changeSet>
+
+</databaseChangeLog>

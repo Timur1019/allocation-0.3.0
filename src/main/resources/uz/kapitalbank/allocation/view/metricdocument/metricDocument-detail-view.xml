@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://MetricDocumentDetailView.title"
+      focusComponent="form">
+    <data>
+        <instance id="metricDocumentDc"
+                  class="uz.kapitalbank.allocation.entity.MetricDocument">
+            <fetchPlan extends="_base"/>
+            <loader/>
+        </instance>
+    </data>
+    <actions>
+        <action id="saveCloseAction" type="detail_saveClose"/>
+        <action id="closeAction" type="detail_close"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout>
+        <formLayout id="form" dataContainer="metricDocumentDc">
+            <fileStorageUploadField id="fileField" property="file" clearButtonVisible="true" fileNameVisible="true"
+                                    acceptedFileTypes=".pdf, .docx, .xlsx, .pptx, .png, .jpg, .jpeg, .txt, .sql"
+                                    maxFileSize="52428800"
+                                    fileTooBigText="msg://fileTooBig"
+                                    incorrectFileTypeText="msg://fileTypeNotAllowed"
+                                    helperText="msg://fileHelp"/>
+            <textField id="nameField" property="name"/>
+            <datePicker id="startDateField" property="startDate"/>
+            <datePicker id="endDateField" property="endDate"/>
+        </formLayout>
+        <hbox id="detailActions">
+            <button id="saveAndCloseButton" action="saveCloseAction"/>
+            <button id="closeButton" action="closeAction"/>
+        </hbox>
+    </layout>
+</view>

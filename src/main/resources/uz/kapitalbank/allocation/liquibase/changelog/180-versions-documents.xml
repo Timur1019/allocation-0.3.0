@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="180-1" author="allocation">
+        <addColumn schemaName="alloc" tableName="METRIC">
+            <column name="DETAIL_SQL" type="clob"/>
+            <column name="LONG_DESCRIPTION" type="clob"/>
+        </addColumn>
+        <addColumn schemaName="alloc" tableName="OBJECT_GROUP"><column name="DETAIL_SQL" type="clob"/></addColumn>
+        <addColumn schemaName="alloc" tableName="LINK_LOAD"><column name="DETAIL_SQL" type="clob"/></addColumn>
+    </changeSet>
+
+    <changeSet id="180-2" author="allocation">
+        <createTable schemaName="alloc" tableName="QUERY_VERSION">
+            <column name="ID" type="${uuid.type}"><constraints primaryKey="true" primaryKeyName="PK_QUERY_VERSION" nullable="false"/></column>
+            <column name="VERSION" type="int"><constraints nullable="false"/></column>
+            <column name="OWNER_TYPE" type="varchar(16)"><constraints nullable="false"/></column>
+            <column name="OWNER_ID" type="${uuid.type}"><constraints nullable="false"/></column>
+            <column name="VERSION_NO" type="int"><constraints nullable="false"/></column>
+            <column name="QUERY_TEXT" type="clob"/>
+            <column name="FORMULA" type="clob"/>
+            <column name="DETAIL_SQL" type="clob"/>
+            <column name="VALID_FROM" type="date"><constraints nullable="false"/></column>
+            <column name="VALID_TO" type="date"/>
+            <column name="CREATED_BY" type="varchar(100)"/>
+            <column name="CREATED_DATE" type="timestamp with time zone"/>
+        </createTable>
+        <createIndex schemaName="alloc" indexName="IDX_QUERY_VERSION_OWNER" tableName="QUERY_VERSION" unique="true">
+            <column name="OWNER_TYPE"/>
+            <column name="OWNER_ID"/>
+            <column name="VERSION_NO"/>
+        </createIndex>
+        <createTable schemaName="alloc" tableName="METRIC_DOCUMENT">
+            <column name="ID" type="${uuid.type}"><constraints primaryKey="true" primaryKeyName="PK_METRIC_DOCUMENT" nullable="false"/></column>
+            <column name="VERSION" type="int"><constraints nullable="false"/></column>
+            <column name="METRIC_ID" type="${uuid.type}"><constraints nullable="false"/></column>
+            <column name="NAME" type="varchar(256)"><constraints nullable="false"/></column>
+            <column name="DOC_FILE" type="varchar(1024)"><constraints nullable="false"/></column>
+            <column name="START_DATE" type="date"><constraints nullable="false"/></column>
+            <column name="END_DATE" type="date"/>
+            <column name="CREATED_BY" type="varchar(100)"/>
+            <column name="CREATED_DATE" type="timestamp with time zone"/>
+        </createTable>
+        <createIndex schemaName="alloc" indexName="IDX_METRIC_DOCUMENT_METRIC_ID" tableName="METRIC_DOCUMENT"><column name="METRIC_ID"/></createIndex>
+        <addForeignKeyConstraint baseTableSchemaName="alloc" baseTableName="METRIC_DOCUMENT" baseColumnNames="METRIC_ID" constraintName="FK_METRIC_DOCUMENT_METRIC_ID" referencedTableSchemaName="alloc" referencedTableName="METRIC" referencedColumnNames="ID" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="180-3" author="allocation" dbms="postgresql">
+        <sql><![CDATA[ALTER TABLE alloc.QUERY_VERSION ADD CONSTRAINT CK_QUERY_VERSION_OWNER_TYPE CHECK (OWNER_TYPE IN ('METRIC', 'OBJECT_GROUP', 'LINK_LOAD'))]]></sql>
+        <sql><![CDATA[
+            INSERT INTO alloc.QUERY_VERSION (ID, VERSION, OWNER_TYPE, OWNER_ID, VERSION_NO, QUERY_TEXT, FORMULA, VALID_FROM, CREATED_BY, CREATED_DATE)
+            SELECT gen_random_uuid(), 1, 'METRIC', m.ID, 1, m.VALUE_SQL, m.FORMULA, m.START_DATE, 'system', now()
+            FROM alloc.METRIC m WHERE m.VALUE_SQL IS NOT NULL OR m.FORMULA IS NOT NULL
+        ]]></sql>
+        <sql><![CDATA[
+            INSERT INTO alloc.QUERY_VERSION (ID, VERSION, OWNER_TYPE, OWNER_ID, VERSION_NO, QUERY_TEXT, VALID_FROM, CREATED_BY, CREATED_DATE)
+            SELECT gen_random_uuid(), 1, 'OBJECT_GROUP', g.ID, 1, g.LOAD_SQL, COALESCE(g.START_DATE, CURRENT_DATE), 'system', now()
+            FROM alloc.OBJECT_GROUP g WHERE g.LOAD_SQL IS NOT NULL
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="180-4" author="allocation" dbms="postgresql">
+        <createView schemaName="alloc" viewName="v_alloc_object"><![CDATA[
+            SELECT o.sys_code      AS object_sys_code,
+                   o.object_code,
+                   o.object_name,
+                   g.group_code,
+                   g.group_name,
+                   COALESCE(ok.code, gk.code) AS kind_code,
+                   COALESCE(ok.name, gk.name) AS kind_name,
+                   o.start_date,
+                   o.end_date
+            FROM alloc.alloc_object o
+            JOIN alloc.object_group g      ON g.id = o.group_id
+            LEFT JOIN alloc.object_kind ok ON ok.id = o.object_kind_id
+            LEFT JOIN alloc.object_kind gk ON gk.id = g.object_kind_id
+        ]]></createView>
+        <createView schemaName="alloc" viewName="v_metric_value"><![CDATA[
+            SELECT v.period_start,
+                   v.period_end,
+                   m.metric_code,
+                   m.metric_name,
+                   mk.code         AS metric_kind_code,
+                   mk.name         AS metric_kind_name,
+                   o.object_code,
+                   o.object_name,
+                   g.group_code,
+                   lo.object_code  AS linked_object_code,
+                   lo.object_name  AS linked_object_name,
+                   v.val
+            FROM alloc.metric_value v
+            JOIN alloc.metric m             ON m.id = v.metric_id
+            JOIN alloc.metric_kind mk       ON mk.id = m.metric_kind_id
+            LEFT JOIN alloc.alloc_object o  ON o.id = v.object_id
+            LEFT JOIN alloc.object_group g  ON g.id = o.group_id
+            LEFT JOIN alloc.alloc_object lo ON lo.id = v.linked_object_id
+        ]]></createView>
+        <sql>GRANT SELECT ON alloc.v_alloc_object, alloc.v_metric_value TO alloc_dwh_reader</sql>
+    </changeSet>
+
+</databaseChangeLog>

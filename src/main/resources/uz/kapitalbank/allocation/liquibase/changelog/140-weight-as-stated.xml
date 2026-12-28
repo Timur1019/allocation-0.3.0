@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="140-1" author="allocation">
+        <addColumn schemaName="alloc" tableName="OBJECT_LINK">
+            <column name="WEIGHT_AMOUNT" type="numeric(28, 2)"/>
+        </addColumn>
+        <addColumn schemaName="alloc" tableName="ALLOC_STEP">
+            <column name="REST_OBJECT_ID" type="${uuid.type}"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="140-2" author="allocation">
+        <addForeignKeyConstraint baseTableSchemaName="alloc" baseTableName="ALLOC_STEP" baseColumnNames="REST_OBJECT_ID"
+                                 constraintName="FK_ALLOC_STEP_REST_OBJECT_ID"
+                                 referencedTableSchemaName="alloc" referencedTableName="ALLOC_OBJECT" referencedColumnNames="ID"/>
+        <createIndex schemaName="alloc" indexName="IDX_ALLOC_STEP_REST_OBJECT_ID" tableName="ALLOC_STEP">
+            <column name="REST_OBJECT_ID"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="140-3" author="allocation">
+        <sql><![CDATA[ALTER TABLE alloc.OBJECT_LINK DROP CONSTRAINT CK_OBJECT_LINK_WEIGHT_MODE]]></sql>
+        <sql><![CDATA[ALTER TABLE alloc.OBJECT_LINK ADD CONSTRAINT CK_OBJECT_LINK_WEIGHT_MODE CHECK (WEIGHT_MODE IN ('FIXED_PCT', 'EQUAL', 'METRIC', 'METRIC_PCT', 'METRIC_SUM', 'FIXED_SUM', 'NONE'))]]></sql>
+        <sql><![CDATA[ALTER TABLE alloc.OBJECT_LINK DROP CONSTRAINT CK_OBJECT_LINK_METRIC]]></sql>
+        <sql><![CDATA[ALTER TABLE alloc.OBJECT_LINK ADD CONSTRAINT CK_OBJECT_LINK_METRIC CHECK (WEIGHT_MODE NOT IN ('METRIC', 'METRIC_PCT', 'METRIC_SUM') OR WEIGHT_METRIC_ID IS NOT NULL)]]></sql>
+        <sql><![CDATA[ALTER TABLE alloc.OBJECT_LINK ADD CONSTRAINT CK_OBJECT_LINK_AMOUNT CHECK (WEIGHT_MODE <> 'FIXED_SUM' OR (WEIGHT_AMOUNT IS NOT NULL AND WEIGHT_AMOUNT <> 0))]]></sql>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://LinkLoadListView.title"
+      focusComponent="linkLoadsDataGrid">
+    <data>
+        <collection id="linkLoadsDc"
+                    class="uz.kapitalbank.allocation.entity.LinkLoad">
+            <fetchPlan extends="_base">
+                <property name="linkType" fetchPlan="_instance_name"/>
+                <property name="fromGroup" fetchPlan="_instance_name"/>
+                <property name="toGroup" fetchPlan="_instance_name"/>
+                <property name="weightMetric" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="linkLoadsDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from LinkLoad e order by e.name]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <actions>
+        <action id="selectAction" type="lookup_select"/>
+        <action id="discardAction" type="lookup_discard"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout>
+        <hbox id="buttonsPanel" classNames="alloc-actions-panel" wrap="true" width="100%">
+            <startSlot>
+                <button id="createButton" action="linkLoadsDataGrid.createAction"/>
+                <button id="editButton" action="linkLoadsDataGrid.editAction"/>
+                <button id="removeButton" action="linkLoadsDataGrid.removeAction"/>
+                <button id="fillLinksButton" action="linkLoadsDataGrid.fillLinksAction"/>
+            </startSlot>
+        </hbox>
+        <dataGrid id="linkLoadsDataGrid"
+                  width="100%"
+                  minHeight="20em"
+                  columnReorderingAllowed="true"
+                  dataContainer="linkLoadsDc">
+            <actions>
+                <action id="createAction" type="list_create"/>
+                <action id="editAction" type="list_edit"/>
+                <action id="removeAction" type="list_remove"/>
+                <action id="fillLinksAction" type="list_itemTracking" text="msg://fillLinks" icon="DOWNLOAD"/>
+            </actions>
+            <columns resizable="true">
+                <column property="sysCode" filterable="true"/>
+                <column property="name" filterable="true"/>
+                <column property="linkType" filterable="true"/>
+                <column property="fromGroup" filterable="true"/>
+                <column property="toGroup" filterable="true"/>
+                <column property="weightMode" filterable="true"/>
+                <column property="scheduleCron"/>
+                <column property="lastSyncAt"/>
+                <column property="lastSyncStatus" filterable="true"/>
+            </columns>
+        </dataGrid>
+        <hbox id="lookupActions" visible="false">
+            <button id="selectButton" action="selectAction"/>
+            <button id="discardButton" action="discardAction"/>
+        </hbox>
+    </layout>
+</view>

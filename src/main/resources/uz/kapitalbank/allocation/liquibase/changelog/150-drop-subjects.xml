@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="150-2" author="allocation" dbms="postgresql">
+        <validCheckSum>9:6777844777e5529a0afbfe40e7fb9db4</validCheckSum>
+        <sql><![CDATA[
+            DROP VIEW alloc.v_alloc_result;
+
+            DELETE FROM alloc.alloc_result WHERE from_object_id IS NULL;
+            DELETE FROM alloc.alloc_unallocated WHERE from_object_id IS NULL;
+            DELETE FROM alloc.alloc_step WHERE link_source = 'SUBJECT_LINK';
+            DELETE FROM alloc.subject_link;
+            UPDATE alloc.object_link SET weight_mode = 'NONE', weight_metric_id = NULL
+             WHERE weight_metric_id IN (SELECT id FROM alloc.metric WHERE grain = 'SUBJECT');
+            DELETE FROM alloc.metric_value WHERE metric_id IN (SELECT id FROM alloc.metric WHERE grain = 'SUBJECT');
+            DELETE FROM alloc.calc_run WHERE metric_id IN (SELECT id FROM alloc.metric WHERE grain = 'SUBJECT');
+            DELETE FROM alloc.metric WHERE grain = 'SUBJECT';
+
+            ALTER TABLE alloc.alloc_result
+                DROP COLUMN from_type,
+                DROP COLUMN from_subject_code,
+                DROP COLUMN subject_link_id,
+                ALTER COLUMN from_object_id SET NOT NULL;
+            ALTER TABLE alloc.alloc_unallocated
+                DROP COLUMN from_type,
+                DROP COLUMN from_subject_code,
+                ALTER COLUMN from_object_id SET NOT NULL;
+            ALTER TABLE alloc.alloc_step DROP COLUMN link_source;
+            ALTER TABLE alloc.metric_value DROP COLUMN subject_code;
+            ALTER TABLE alloc.metric DROP CONSTRAINT ck_metric_grain;
+            ALTER TABLE alloc.metric ADD CONSTRAINT ck_metric_grain CHECK (grain IN ('OBJECT', 'LINK', 'TOTAL'));
+
+            DROP TABLE alloc.subject_link;
+            DROP TABLE alloc.subject_role;
+            DELETE FROM alloc.link_type lt
+             WHERE lt.code = 'SUBJECT_OBJECT'
+               AND NOT EXISTS (SELECT 1 FROM alloc.object_link l WHERE l.link_type_id = lt.id);
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="150-3" author="allocation" dbms="postgresql">
+        <createView schemaName="alloc" viewName="v_alloc_result"><![CDATA[
+            SELECT r.period_start,
+                   r.period_end,
+                   m.sys_code       AS model_code,
+                   m.model_name,
+                   r.step_no,
+                   s.step_name,
+                   fo.object_code   AS from_code,
+                   fo.object_name   AS from_name,
+                   fg.group_name    AS from_group,
+                   tobj.object_code AS to_code,
+                   tobj.object_name AS to_name,
+                   tg.group_name    AS to_group,
+                   r.weight,
+                   r.amount,
+                   r.run_id
+            FROM alloc.alloc_result r
+            JOIN alloc.alloc_model m        ON m.id = r.model_id
+            LEFT JOIN alloc.alloc_step s    ON s.model_id = r.model_id AND s.step_no = r.step_no
+            JOIN alloc.alloc_object fo      ON fo.id = r.from_object_id
+            JOIN alloc.object_group fg      ON fg.id = fo.group_id
+            JOIN alloc.alloc_object tobj    ON tobj.id = r.to_object_id
+            JOIN alloc.object_group tg      ON tg.id = tobj.group_id
+        ]]></createView>
+        <sql>GRANT SELECT ON alloc.v_alloc_result TO alloc_dwh_reader</sql>
+    </changeSet>
+
+</databaseChangeLog>
