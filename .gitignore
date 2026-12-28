@@ -29,3 +29,8 @@ vite.generated.ts
 webpack.generated.js
 
 .DS_Store
+
+# Local stand settings; compose.stand.yaml reads this file
+.env
+.env.*
+!.env.example
